@@ -231,6 +231,14 @@ Registered as an Autoload singleton (`LivesManager`):
 Registered as an Autoload singleton (`AdMobManager`):
 - Uses Google Mobile Ads SDK through the Poing Studios Godot AdMob plugin (`addons/admob`).
 - Android App ID configured in Project Settings: `ca-app-pub-8757366923362108~8548308814`.
+- **Test vs. Production Modes**:
+  - **Development Mode (`is_test_mode = true` or debug builds)**:
+    - Uses Google's official safe test ad unit IDs (`ca-app-pub-3940256099942544/5224354917`).
+    - Inside Godot editor: Uses the built-in Poing Studios UI mock player.
+    - Prevents policy strikes and accidental self-clicks during local testing.
+  - **Deployment / Production Mode (`is_test_mode = false`)**:
+    - Configure production rewarded ad unit ID under `ProjectSettings -> admob/rewarded/ad_unit_id` or `project.godot`.
+    - Set `admob/general/test_mode = false` in `project.godot` (or export preset).
 - Preloads rewarded ads on startup and automatically re-caches after each dismissal.
 - Full support for mobile runtime, in-editor mock testing, and desktop fallback simulation.
 

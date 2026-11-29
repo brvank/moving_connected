@@ -11,7 +11,10 @@ config_version=5
 [admob]
 
 general/android/app_id="ca-app-pub-8757366923362108~8548308814"
+general/android/enabled=true
 general/ios/enabled=false
+general/test_mode=true
+rewarded/ad_unit_id="ca-app-pub-8757366923362108/5879499285"
 
 [application]
 

@@ -6,9 +6,18 @@ signal rewarded_ad_opened
 signal rewarded_ad_closed
 signal user_earned_reward(amount: int, reward_type: String)
 
-# Google AdMob Test Rewarded Ad Unit IDs
+# Google AdMob Test Rewarded Ad Unit IDs (Safe for testing, never triggers invalid clicks)
 const TEST_REWARDED_AD_UNIT_ID_ANDROID: String = "ca-app-pub-3940256099942544/5224354917"
 const TEST_REWARDED_AD_UNIT_ID_IOS: String = "ca-app-pub-3940256099942544/1712485313"
+
+# Set to false when deploying to Google Play Store with real production ads.
+# If true (or in debug builds), official Google test ads will be shown.
+@export var is_test_mode: bool = true
+
+# Optional: Add your physical device ID here if testing production ads on your real phone.
+# When a real phone runs AdMob, look in logcat/console for:
+# "Use RequestConfiguration.Builder.setTestDeviceIds(Arrays.asList("YOUR_DEVICE_ID"))"
+@export var test_device_ids: Array[String] = []
 
 var _rewarded_ad: RewardedAd = null
 var _rewarded_loader: RewardedAdLoader = null
@@ -25,10 +34,23 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_initialize_admob()
 
+func is_test_ads_enabled() -> bool:
+	# Check ProjectSettings override first, then export var, and fallback to debug build check
+	if ProjectSettings.has_setting("admob/general/test_mode"):
+		return ProjectSettings.get_setting("admob/general/test_mode")
+	return is_test_mode or OS.is_debug_build()
+
 func get_rewarded_ad_unit_id() -> String:
-	var custom_id: String = ProjectSettings.get_setting("admob/rewarded/ad_unit_id", "")
-	if not custom_id.is_empty():
-		return custom_id
+	# If test mode is enabled, ALWAYS use Google's official safe test ad unit IDs
+	if is_test_ads_enabled():
+		return TEST_REWARDED_AD_UNIT_ID_ANDROID if OS.get_name() == "Android" else TEST_REWARDED_AD_UNIT_ID_IOS
+
+	# Otherwise, fetch production Ad Unit ID configured in ProjectSettings or script
+	var prod_id: String = ProjectSettings.get_setting("admob/rewarded/ad_unit_id", "")
+	if not prod_id.is_empty():
+		return prod_id
+
+	push_warning("[AdMobManager] Production ad unit ID is empty! Falling back to test ID.")
 	return TEST_REWARDED_AD_UNIT_ID_ANDROID if OS.get_name() == "Android" else TEST_REWARDED_AD_UNIT_ID_IOS
 
 func is_native_admob_supported() -> bool:
@@ -40,12 +62,15 @@ func _initialize_admob() -> void:
 		_is_initialized = true
 		return
 
-	print("[AdMobManager] Initializing Google Mobile Ads SDK...")
+	print("[AdMobManager] Initializing Google Mobile Ads SDK (Test Mode: %s)..." % str(is_test_ads_enabled()))
 	
 	var request_config := RequestConfiguration.new()
 	request_config.tag_for_child_directed_treatment = RequestConfiguration.TagForChildDirectedTreatment.TRUE
 	request_config.tag_for_under_age_of_consent = RequestConfiguration.TagForUnderAgeOfConsent.TRUE
 	request_config.max_ad_content_rating = RequestConfiguration.MAX_AD_CONTENT_RATING_G
+	if not test_device_ids.is_empty():
+		request_config.test_device_ids = test_device_ids
+
 	MobileAds.set_request_configuration(request_config)
 
 	var on_init_listener := OnInitializationCompleteListener.new()
