@@ -154,6 +154,26 @@ func stop_bgm() -> void:
 	if _bgm_player:
 		_bgm_player.stop()
 
+# ── Ad Interruption Handling ──────────────────────────────────────────────────
+var _bgm_paused_by_ad: bool = false
+
+func pause_bgm_for_ad() -> void:
+	if _bgm_player and _bgm_player.playing and not _bgm_player.stream_paused and not is_bgm_muted:
+		_bgm_paused_by_ad = true
+		_bgm_player.stream_paused = true
+		print("[SoundManager] BGM paused for ad.")
+	else:
+		_bgm_paused_by_ad = false
+
+func resume_bgm_after_ad() -> void:
+	if _bgm_paused_by_ad:
+		_bgm_paused_by_ad = false
+		if not is_bgm_muted and _bgm_player:
+			_bgm_player.stream_paused = false
+			if not _bgm_player.playing:
+				_bgm_player.play()
+			print("[SoundManager] BGM resumed after ad.")
+
 # ── SFX Controls & Toggle ─────────────────────────────────────────────────────
 
 func toggle_sfx() -> bool:

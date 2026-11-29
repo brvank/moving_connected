@@ -8,11 +8,10 @@ signal user_earned_reward(amount: int, reward_type: String)
 
 # Google AdMob Test Rewarded Ad Unit IDs (Safe for testing, never triggers invalid clicks)
 const TEST_REWARDED_AD_UNIT_ID_ANDROID: String = "ca-app-pub-3940256099942544/5224354917"
-const TEST_REWARDED_AD_UNIT_ID_IOS: String = "ca-app-pub-3940256099942544/1712485313"
 
 # Set to false when deploying to Google Play Store with real production ads.
 # If true (or in debug builds), official Google test ads will be shown.
-@export var is_test_mode: bool = true
+@export var is_test_mode: bool = false
 
 # Optional: Add your physical device ID here if testing production ads on your real phone.
 # When a real phone runs AdMob, look in logcat/console for:
@@ -34,16 +33,10 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_initialize_admob()
 
-func is_test_ads_enabled() -> bool:
-	# Check ProjectSettings override first, then export var, and fallback to debug build check
-	if ProjectSettings.has_setting("admob/general/test_mode"):
-		return ProjectSettings.get_setting("admob/general/test_mode")
-	return is_test_mode or OS.is_debug_build()
-
 func get_rewarded_ad_unit_id() -> String:
 	# If test mode is enabled, ALWAYS use Google's official safe test ad unit IDs
-	if is_test_ads_enabled():
-		return TEST_REWARDED_AD_UNIT_ID_ANDROID if OS.get_name() == "Android" else TEST_REWARDED_AD_UNIT_ID_IOS
+	if is_test_mode:
+		return TEST_REWARDED_AD_UNIT_ID_ANDROID
 
 	# Otherwise, fetch production Ad Unit ID configured in ProjectSettings or script
 	var prod_id: String = ProjectSettings.get_setting("admob/rewarded/ad_unit_id", "")
@@ -51,7 +44,7 @@ func get_rewarded_ad_unit_id() -> String:
 		return prod_id
 
 	push_warning("[AdMobManager] Production ad unit ID is empty! Falling back to test ID.")
-	return TEST_REWARDED_AD_UNIT_ID_ANDROID if OS.get_name() == "Android" else TEST_REWARDED_AD_UNIT_ID_IOS
+	return TEST_REWARDED_AD_UNIT_ID_ANDROID
 
 func is_native_admob_supported() -> bool:
 	return OS.get_name() == "Android" or OS.get_name() == "iOS" or OS.has_feature("editor")
@@ -62,7 +55,7 @@ func _initialize_admob() -> void:
 		_is_initialized = true
 		return
 
-	print("[AdMobManager] Initializing Google Mobile Ads SDK (Test Mode: %s)..." % str(is_test_ads_enabled()))
+	print("[AdMobManager] Initializing Google Mobile Ads SDK (Test Mode: %s)..." % str(is_test_mode))
 	
 	var request_config := RequestConfiguration.new()
 	request_config.tag_for_child_directed_treatment = RequestConfiguration.TagForChildDirectedTreatment.TRUE
@@ -120,6 +113,16 @@ func _on_ad_failed_to_load(error: LoadAdError) -> void:
 	print("[AdMobManager] Rewarded ad failed to load: %s" % msg)
 	rewarded_ad_failed_to_load.emit(msg)
 
+func _pause_audio_for_ad() -> void:
+	var sound_mgr = get_node_or_null("/root/SoundManager")
+	if sound_mgr and sound_mgr.has_method("pause_bgm_for_ad"):
+		sound_mgr.pause_bgm_for_ad()
+
+func _resume_audio_after_ad() -> void:
+	var sound_mgr = get_node_or_null("/root/SoundManager")
+	if sound_mgr and sound_mgr.has_method("resume_bgm_after_ad"):
+		sound_mgr.resume_bgm_after_ad()
+
 func _setup_ad_callbacks() -> void:
 	if _rewarded_ad == null:
 		return
@@ -128,10 +131,12 @@ func _setup_ad_callbacks() -> void:
 
 	callbacks.on_ad_showed_full_screen_content = func() -> void:
 		print("[AdMobManager] Rewarded ad full-screen displayed.")
+		_pause_audio_for_ad()
 		rewarded_ad_opened.emit()
 
 	callbacks.on_ad_dismissed_full_screen_content = func() -> void:
 		print("[AdMobManager] Rewarded ad dismissed.")
+		_resume_audio_after_ad()
 		_destroy_current_ad()
 		rewarded_ad_closed.emit()
 		if _current_on_dismiss.is_valid():
@@ -143,6 +148,7 @@ func _setup_ad_callbacks() -> void:
 	callbacks.on_ad_failed_to_show_full_screen_content = func(err: AdError) -> void:
 		var msg: String = err.message if err != null else "Show failed"
 		print("[AdMobManager] Rewarded ad failed to show: %s" % msg)
+		_resume_audio_after_ad()
 		_destroy_current_ad()
 		if _current_on_fail.is_valid():
 			_current_on_fail.call(msg)
@@ -181,10 +187,12 @@ func show_rewarded_ad(
 	# If running on non-mobile without mock, provide seamless testing fallback
 	if not is_native_admob_supported():
 		print("[AdMobManager] Triggering simulated rewarded ad (Desktop fallback)...")
+		_pause_audio_for_ad()
 		_reward_granted_in_session = true
 		user_earned_reward.emit(1, "lives_refill")
 		if _current_on_reward.is_valid():
 			_current_on_reward.call()
+		_resume_audio_after_ad()
 		if _current_on_dismiss.is_valid():
 			_current_on_dismiss.call()
 		_clear_session_callbacks()
@@ -197,6 +205,8 @@ func show_rewarded_ad(
 			_current_on_fail.call("Transmission link initializing. Please try again in a moment.")
 		_clear_session_callbacks()
 		return
+
+	_pause_audio_for_ad()
 
 	var reward_listener := OnUserEarnedRewardListener.new()
 	reward_listener.on_user_earned_reward = func(item: RewardedItem) -> void:
