@@ -8,6 +8,11 @@
 
 config_version=5
 
+[admob]
+
+general/android/app_id="ca-app-pub-8757366923362108~8548308814"
+general/ios/enabled=false
+
 [application]
 
 config/name="MovingConnected"
@@ -24,6 +29,10 @@ SoundManager="*res://sound_manager/sound_manager.gd"
 
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/admob/plugin.cfg")
 
 [input]
 
