@@ -8,6 +8,7 @@ signal user_earned_reward(amount: int, reward_type: String)
 
 # Google AdMob Test Rewarded Ad Unit IDs (Safe for testing, never triggers invalid clicks)
 const TEST_REWARDED_AD_UNIT_ID_ANDROID: String = "ca-app-pub-3940256099942544/5224354917"
+const PROD_REWARDED_AD_UNIT_ID_ANDROID: String = "ca-app-pub-8757366923362108/5879499285"
 
 # Set to false when deploying to Google Play Store with real production ads.
 # If true (or in debug builds), official Google test ads will be shown.
@@ -37,14 +38,8 @@ func get_rewarded_ad_unit_id() -> String:
 	# If test mode is enabled, ALWAYS use Google's official safe test ad unit IDs
 	if is_test_mode:
 		return TEST_REWARDED_AD_UNIT_ID_ANDROID
-
-	# Otherwise, fetch production Ad Unit ID configured in ProjectSettings or script
-	var prod_id: String = ProjectSettings.get_setting("admob/rewarded/ad_unit_id", "")
-	if not prod_id.is_empty():
-		return prod_id
-
-	push_warning("[AdMobManager] Production ad unit ID is empty! Falling back to test ID.")
-	return TEST_REWARDED_AD_UNIT_ID_ANDROID
+	else:
+		return PROD_REWARDED_AD_UNIT_ID_ANDROID
 
 func is_native_admob_supported() -> bool:
 	return OS.get_name() == "Android" or OS.get_name() == "iOS" or OS.has_feature("editor")

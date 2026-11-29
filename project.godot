@@ -12,7 +12,6 @@ config_version=5
 
 general/android/app_id="ca-app-pub-8757366923362108~8548308814"
 general/ios/enabled=false
-rewarded/ad_unit_id="ca-app-pub-8757366923362108/5879499285"
 
 [application]
 
