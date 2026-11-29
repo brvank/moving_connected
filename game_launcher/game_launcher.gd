@@ -46,6 +46,13 @@ func _ready() -> void:
 	var touch_controls = TouchControlsScene.instantiate()
 	add_child(touch_controls)
 
+	# Deduct life on level start
+	var gm = get_node_or_null("/root/GameManager")
+	var is_custom: bool = gm != null and gm.is_testing_custom_level
+	var lives_mgr = get_node_or_null("/root/LivesManager")
+	if not is_custom and lives_mgr != null:
+		lives_mgr.consume_life()
+
 	# Fetch level data through GameManager (fallback to FileNames.Level if standalone)
 	var fileData: String = ""
 	if get_node_or_null("/root/GameManager") != null:
@@ -482,5 +489,6 @@ func _on_player_hit_danger(_danger_zone: Area2D, _body: Node2D) -> void:
 	if get_node_or_null("/root/SoundManager") != null:
 		SoundManager.play_hazard_breach()
 		SoundManager.play_game_over()
+
 	if _dialogs:
 		_dialogs.show_game_over()

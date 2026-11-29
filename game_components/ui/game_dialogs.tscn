@@ -54,6 +54,38 @@ border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.5, 1, 1, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_refill_btn"]
+bg_color = Color(0.04, 0.28, 0.38, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.1, 1, 0.8, 0.95)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_refill_btn_hover"]
+bg_color = Color(0.08, 0.42, 0.55, 0.95)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.4, 1, 1, 1)
+
 [node name="GameDialogs" type="CanvasLayer"]
 process_mode = 3
 layer = 10
@@ -147,13 +179,13 @@ layout_mode = 2
 text = "Sectors"
 
 [node name="GameOverPanel" type="PanelContainer" parent="Overlay/CenterContainer"]
-custom_minimum_size = Vector2(440, 220)
+custom_minimum_size = Vector2(460, 260)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Overlay/CenterContainer/GameOverPanel"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 alignment = 1
 
 [node name="TitleLabel" type="Label" parent="Overlay/CenterContainer/GameOverPanel/VBoxContainer"]
@@ -169,6 +201,37 @@ theme_override_colors/font_color = Color(0.9, 0.8, 0.85, 1)
 theme_override_font_sizes/font_size = 15
 text = "Avatar vital systems compromised by lethal hazard."
 horizontal_alignment = 1
+
+[node name="LivesInfoVBox" type="VBoxContainer" parent="Overlay/CenterContainer/GameOverPanel/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="GameOverLivesLabel" type="Label" parent="Overlay/CenterContainer/GameOverPanel/VBoxContainer/LivesInfoVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "ENERGY CELLS: 💙 💙 💙 💙 🖤 (4/5)"
+horizontal_alignment = 1
+
+[node name="GameOverTimerLabel" type="Label" parent="Overlay/CenterContainer/GameOverPanel/VBoxContainer/LivesInfoVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.8, 1, 0.9)
+theme_override_font_sizes/font_size = 13
+text = "NEXT RECHARGE: 05:00"
+horizontal_alignment = 1
+
+[node name="RefillLivesButton" type="Button" parent="Overlay/CenterContainer/GameOverPanel/VBoxContainer/LivesInfoVBox"]
+custom_minimum_size = Vector2(240, 36)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_hover_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_refill_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_refill_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_refill_btn_hover")
+text = "⚡ REFILL ALL 5 (WATCH AD) ⚡"
 
 [node name="HSeparator" type="HSeparator" parent="Overlay/CenterContainer/GameOverPanel/VBoxContainer"]
 layout_mode = 2

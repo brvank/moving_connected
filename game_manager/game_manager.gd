@@ -106,10 +106,28 @@ func complete_level(world: int, level: int) -> void:
 	save_progress()
 
 func save_progress() -> bool:
+	var current_lives: int = 5
+	var current_timestamp: int = 0
+	var lives_mgr = get_node_or_null("/root/LivesManager")
+	if lives_mgr != null:
+		current_lives = lives_mgr.lives
+		current_timestamp = lives_mgr.last_life_restore_timestamp
+	elif FileAccess.file_exists(FileNames.SaveData):
+		var old_content = FileIO.readFile(FileNames.SaveData)
+		if not old_content.is_empty():
+			var json = JSON.new()
+			if json.parse(old_content) == OK and json.data is Dictionary:
+				if json.data.has("lives"):
+					current_lives = int(json.data["lives"])
+				if json.data.has("last_life_restore_timestamp"):
+					current_timestamp = int(json.data["last_life_restore_timestamp"])
+
 	var save_dict: Dictionary = {
 		"version": 1,
 		"completed_levels": _completed_levels,
-		"unlocked_levels": _unlocked_levels
+		"unlocked_levels": _unlocked_levels,
+		"lives": current_lives,
+		"last_life_restore_timestamp": current_timestamp
 	}
 	var json_string = JSON.stringify(save_dict, "\t")
 	var success = FileIO.writeFile(FileNames.SaveData, json_string)

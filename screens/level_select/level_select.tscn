@@ -106,9 +106,31 @@ theme_override_font_sizes/font_size = 28
 text = "SECTOR DIRECTORY"
 horizontal_alignment = 1
 
-[node name="Spacer" type="Control" parent="VBoxContainer/TopBar"]
-custom_minimum_size = Vector2(90, 0)
+[node name="LivesHUD" type="HBoxContainer" parent="VBoxContainer/TopBar"]
 layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="LivesIconLabel" type="Label" parent="VBoxContainer/TopBar/LivesHUD"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 17
+text = "💙 5/5"
+
+[node name="TimerLabel" type="Label" parent="VBoxContainer/TopBar/LivesHUD"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.8, 1, 0.85)
+theme_override_font_sizes/font_size = 14
+text = ""
+
+[node name="RefillButton" type="Button" parent="VBoxContainer/TopBar/LivesHUD"]
+custom_minimum_size = Vector2(36, 32)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 1, 0.8, 1)
+theme_override_colors/font_hover_color = Color(0.6, 1, 0.9, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "+"
 
 [node name="HSeparator" type="HSeparator" parent="VBoxContainer"]
 layout_mode = 2

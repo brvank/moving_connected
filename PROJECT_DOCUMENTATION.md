@@ -210,10 +210,31 @@ Root orchestrator of gameplay inside `prototype.tscn`:
   - Clicking any level tile passes world and level number to `GameManager.load_level(world, level)`.
   - "< Back" button returns to Homepage.
 - **In-Game Modals (`game_components/ui/game_dialogs.tscn`):**
-  - **Game Over Dialog:** "Retry" (restarts level), "Levels" (level select), "Home" (main menu).
+  - **Game Over Dialog:** "Retry" (restarts level if lives > 0; opens refill consent dialog if 0 lives), "Levels" (level select), "Home" (main menu), plus live energy cell status and "⚡ REFILL ALL 5 (WATCH AD) ⚡" button.
   - **Level Complete Dialog:** "Next Level" (loads next stage), "Retry", "Levels", "Home".
+  - **Lives Refill Dialog (`game_components/ui/lives_refill_dialog.tscn`):** Consent popup prompt asking the player to watch a rewarded ad to recharge all 5 lives immediately.
 
-### 5.4 Game Components Reference
+### 5.4 Lives & Energy Recovery System (`game_manager/lives_manager.gd`)
+Registered as an Autoload singleton (`LivesManager`):
+- **Starting & Maximum Lives:** Player begins with 5 energy cells (max 5).
+- **Consumption on Level Start:** On each level start (entering or retrying a chamber), 1 life is deducted. Failing a level does not deduct additional lives.
+- **Auto-Recovery Timer:**
+  - Whenever lives fall below 5, a 5-minute (300 seconds) recovery countdown starts.
+  - Every 5 minutes, 1 energy cell is restored automatically until reaching 5.
+  - Time elapsed while the game application is closed is automatically calculated and credited upon launch.
+- **AdMob Rewarded Refill:**
+  - Users can restore all 5 energy cells instantly at any time via Rewarded Ads.
+  - Per AdMob policy and UX requirements, a dedicated user consent popup (`LivesRefillDialog`) is shown first.
+  - Upon user consent and successful ad completion, all 5 lives are refilled immediately.
+
+### 5.5 AdMob Integration (`admob_manager/admob_manager.gd`)
+Registered as an Autoload singleton (`AdMobManager`):
+- Uses Google Mobile Ads SDK through the Poing Studios Godot AdMob plugin (`addons/admob`).
+- Android App ID configured in Project Settings: `ca-app-pub-8757366923362108~8548308814`.
+- Preloads rewarded ads on startup and automatically re-caches after each dismissal.
+- Full support for mobile runtime, in-editor mock testing, and desktop fallback simulation.
+
+### 5.6 Game Components Reference
 - **Player (`game_components/player/`):** `CharacterBody2D` (32×32) moving with normalized direction * 300.0 px/s.
 - **Line2D (`prototype/line_2d.gd`):** Dynamic polygon connecting all active avatars.
 - **Exit Points (`game_components/obstacles/exit_point/`):**

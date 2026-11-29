@@ -2,6 +2,9 @@ extends Control
 
 @onready var back_button: Button = $VBoxContainer/TopBar/BackButton
 @onready var content_vbox: VBoxContainer = $VBoxContainer/ScrollContainer/ContentVBox
+@onready var lives_label: Label = $VBoxContainer/TopBar/LivesHUD/LivesIconLabel
+@onready var timer_label: Label = $VBoxContainer/TopBar/LivesHUD/TimerLabel
+@onready var refill_button: Button = $VBoxContainer/TopBar/LivesHUD/RefillButton
 
 const NUM_WORLDS: int = 4
 const LEVELS_PER_WORLD: int = 12
@@ -18,8 +21,55 @@ var _world_headers: Dictionary = {}  # world -> Label
 
 func _ready() -> void:
 	back_button.pressed.connect(_on_back_pressed)
+	if refill_button:
+		refill_button.pressed.connect(_on_refill_pressed)
+
+	var lives_mgr = get_node_or_null("/root/LivesManager")
+	if lives_mgr:
+		lives_mgr.lives_changed.connect(_on_lives_changed)
+		lives_mgr.timer_updated.connect(_on_timer_updated)
+
 	_build_ui()
 	_update_ui()
+	_update_lives_hud()
+
+func _update_lives_hud() -> void:
+	var lives_mgr = get_node_or_null("/root/LivesManager")
+	if not lives_mgr or not is_instance_valid(lives_label):
+		return
+
+	var cur: int = lives_mgr.get_lives()
+	var max_lives: int = lives_mgr.MAX_LIVES
+	lives_label.text = "💙 %d/%d" % [cur, max_lives]
+
+	if cur <= 0:
+		lives_label.add_theme_color_override("font_color", Color(1.0, 0.35, 0.35))
+		if timer_label:
+			timer_label.text = lives_mgr.get_formatted_time()
+			timer_label.visible = true
+	elif cur < max_lives:
+		lives_label.add_theme_color_override("font_color", Color(0, 0.9, 1))
+		if timer_label:
+			timer_label.text = lives_mgr.get_formatted_time()
+			timer_label.visible = true
+	else:
+		lives_label.add_theme_color_override("font_color", Color(0.2, 1.0, 0.6))
+		if timer_label:
+			timer_label.text = ""
+			timer_label.visible = false
+
+func _on_lives_changed(_cur: int, _max_val: int) -> void:
+	_update_lives_hud()
+
+func _on_timer_updated(_sec_left: int, formatted_time: String) -> void:
+	var lives_mgr = get_node_or_null("/root/LivesManager")
+	if lives_mgr and lives_mgr.get_lives() < lives_mgr.MAX_LIVES and timer_label:
+		timer_label.text = formatted_time
+
+func _on_refill_pressed() -> void:
+	LivesRefillDialog.open(self, func() -> void:
+		_update_lives_hud()
+	)
 
 func _build_ui() -> void:
 	for world in range(1, NUM_WORLDS + 1):
@@ -118,6 +168,17 @@ func _on_level_selected(world: int, level: int) -> void:
 	if gm != null and not gm.is_level_unlocked(world, level):
 		print("LevelSelect: Level %d-%d is locked" % [world, level])
 		return
+
+	var lives_mgr = get_node_or_null("/root/LivesManager")
+	if lives_mgr != null and not lives_mgr.has_lives():
+		print("LevelSelect: 0 lives remaining. Showing consent refill popup.")
+		LivesRefillDialog.open(self, func() -> void:
+			_update_lives_hud()
+			if gm != null:
+				gm.load_level(world, level)
+		)
+		return
+
 	print("Level selected: World %d, Level %d" % [world, level])
 	if gm != null:
 		gm.load_level(world, level)

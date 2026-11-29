@@ -23,6 +23,8 @@ config/icon="res://icon.svg"
 [autoload]
 
 GameManager="*res://game_manager/game_manager.gd"
+LivesManager="*res://game_manager/lives_manager.gd"
+AdMobManager="*res://admob_manager/admob_manager.gd"
 SoundManager="*res://sound_manager/sound_manager.gd"
 
 [display]

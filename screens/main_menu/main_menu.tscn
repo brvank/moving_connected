@@ -196,3 +196,40 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_icon_btn_hover")
 icon = ExtResource("3_sfx_on")
 icon_alignment = 1
 expand_icon = true
+
+[node name="LivesHUD" type="HBoxContainer" parent="." unique_id=987654321]
+layout_mode = 1
+anchors_preset = 0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 260.0
+offset_bottom = 68.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 0
+
+[node name="LivesIconLabel" type="Label" parent="LivesHUD" unique_id=987654322]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "💙 5/5"
+
+[node name="TimerLabel" type="Label" parent="LivesHUD" unique_id=987654323]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.8, 1, 0.85)
+theme_override_font_sizes/font_size = 15
+text = ""
+
+[node name="RefillButton" type="Button" parent="LivesHUD" unique_id=987654324]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "Refill Energy Cells (+5 Lives)"
+focus_mode = 0
+theme_override_colors/font_color = Color(0.2, 1, 0.8, 1)
+theme_override_colors/font_hover_color = Color(0.6, 1, 0.9, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_icon_btn")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_icon_btn_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_icon_btn_hover")
+text = "+"
